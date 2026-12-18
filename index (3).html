@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KB Hacker 04</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #f6f7f4);
+    --text: var(--tg-theme-text-color, #16201a);
+    --hint: var(--tg-theme-hint-color, #6b756e);
+    --accent: var(--tg-theme-button-color, #1f7a4d);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --surface: var(--tg-theme-secondary-bg-color, #e9ece6);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif; line-height: 1.5;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 12px 0 2px; }
+  h2 { font-size: 1.05rem; margin: 26px 0 10px; }
+  .sub { color: var(--hint); margin: 0; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .item b { display: block; }
+  .item span { color: var(--hint); font-size: .9rem; }
+  .qty { display: flex; align-items: center; gap: 10px; }
+  .qty button { width: 36px; height: 36px; border-radius: 50%; border: 0; font-size: 1.2rem;
+    background: var(--accent); color: var(--accent-text); cursor: pointer; }
+  .qty output { min-width: 24px; text-align: center; font-weight: 600; }
+  .total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding: 8px 4px; }
+  input, textarea { width: 100%; background: var(--surface); color: var(--text); border: 2px solid transparent;
+    border-radius: 12px; padding: 12px 14px; font: inherit; margin-bottom: 10px; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .send { width: 100%; padding: 14px; border: 0; border-radius: 12px; font: inherit; font-weight: 600;
+    background: var(--accent); color: var(--accent-text); cursor: pointer; margin-top: 6px; }
+  #msg { color: var(--hint); margin-top: 12px; }
+  #slip { white-space: pre-wrap; background: var(--surface); border-radius: 12px; padding: 12px 14px; margin-top: 12px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="greeting">KB Hacker 04</h1>
+  <p class="sub">Choose how many you need. The total is added up for you.</p>
+
+  <h2>Products</h2>
+  <div id="list"></div>
+  <div class="total"><span>Total</span><span id="total">₹0</span></div>
+
+  <h2>Your details</h2>
+  <input id="name" placeholder="Name" autocomplete="name">
+  <input id="phone" placeholder="Phone number" inputmode="tel" autocomplete="tel">
+  <textarea id="addr" rows="3" placeholder="Delivery address"></textarea>
+
+  <button class="send" id="send" type="button">Send order</button>
+  <p id="msg" role="status"></p>
+  <div id="slip"></div>
+</main>
+
+<script src="products.js"></script>
+<script>
+  const PRODUCTS = [
+    { name: PRODUCT_1_NAME, price: PRODUCT_1_PRICE },
+    { name: PRODUCT_2_NAME, price: PRODUCT_2_PRICE }
+  ];
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready(); tg.expand();
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.first_name) document.getElementById("greeting").textContent = "Hello, " + u.first_name;
+  }
+
+  const qty = PRODUCTS.map(() => 0);
+  const list = document.getElementById("list");
+
+  PRODUCTS.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = '<div><b></b><span></span></div><div class="qty">' +
+      '<button type="button" aria-label="Decrease">−</button><output>0</output>' +
+      '<button type="button" aria-label="Increase">+</button></div>';
+    row.querySelector("b").textContent = p.name;
+    row.querySelector("span").textContent = "₹" + p.price + " each";
+    const out = row.querySelector("output");
+    const [minus, plus] = row.querySelectorAll("button");
+    minus.onclick = () => { if (qty[i] > 0) qty[i]--; out.textContent = qty[i]; update(); };
+    plus.onclick = () => { qty[i]++; out.textContent = qty[i]; update(); };
+    list.appendChild(row);
+  });
+
+  function total() { return PRODUCTS.reduce((s, p, i) => s + p.price * qty[i], 0); }
+  function update() { document.getElementById("total").textContent = "₹" + total(); }
+
+  function newId() {
+    const d = new Date();
+    const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    return "KB-" + ymd + "-" + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  document.getElementById("send").onclick = () => {
+    const msg = document.getElementById("msg");
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const addr = document.getElementById("addr").value.trim();
+    if (total() === 0) { msg.textContent = "Choose at least one product first."; return; }
+    if (!name || !phone || !addr) { msg.textContent = "Fill in your name, phone number and address."; return; }
+
+    const id = newId();
+    const lines = PRODUCTS.map((p, i) => qty[i] ? p.name + " x " + qty[i] + " = ₹" + (p.price * qty[i]) : null).filter(Boolean);
+    const text = "New order " + id + "\n" + lines.join("\n") + "\nTotal: ₹" + total() +
+      "\nName: " + name + "\nPhone: " + phone + "\nAddress: " + addr;
+
+    const slip = document.getElementById("slip");
+    slip.style.display = "block";
+    slip.textContent = text;
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+
+    if (SELLER) {
+      const url = "https://t.me/" + SELLER + "?text=" + encodeURIComponent(text);
+      msg.textContent = "Order " + id + ". The chat is opening. Send the message there.";
+      if (tg) tg.openTelegramLink(url); else window.open(url, "_blank");
+    } else {
+      msg.textContent = "Order " + id + ". Copy the slip below and send it to the seller.";
+    }
+  };
+</script>
+</body>
+</html>
