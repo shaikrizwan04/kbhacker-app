@@ -1,16 +1,13 @@
-// ===== सिर्फ़ यही फ़ाइल बदलें =====
-// हर लाइन में सिर्फ़ " " के अंदर का नाम या = के बाद का नंबर बदलें।
+// ===== Edit only this file to customize =====
+// Your Telegram username, without the @ sign
+const SELLER = "EliteSeller04";
 
-// आपका Telegram username, बिना @ के (जैसे "rizwan_shop")
-var SELLER = "EliteSeller04";
+// Product names and prices (in rupees)
+const PRODUCT_1_NAME = "Toy car tire (small)";
+const PRODUCT_1_PRICE = 50;
 
-// आपके पेमेंट QR की फ़ोटो का नाम। यह फ़ाइल GitHub में इसी नाम से अपलोड करें।
-var QR_IMAGE = "qr.png";
+const PRODUCT_2_NAME = "Toy car tire (large)";
+const PRODUCT_2_PRICE = 80;
 
-// सामान 1
-var PRODUCT_1_NAME = "Toy car tire (small)";
-var PRODUCT_1_PRICE = 50;
-
-// सामान 2
-var PRODUCT_2_NAME = "Toy car tire (large)";
-var PRODUCT_2_PRICE = 80;
+// Address of your order-forwarding worker (see worker.js). Leave "" to send text only.
+const WORKER_URL = "";
