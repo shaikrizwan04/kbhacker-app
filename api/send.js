@@ -2,7 +2,7 @@
 // BOT_TOKEN and CHAT_ID are set in Vercel's Environment Variables, never in GitHub files.
 export const config = { runtime: "edge" };
 
-const ALLOWED_ORIGIN = "https://shaikrizwan04.github.io";
+const ALLOWED_ORIGIN = "https://kbhacker-app.vercel.app";
 
 export default async function handler(req) {
   const cors = {
