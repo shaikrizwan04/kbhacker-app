@@ -11,3 +11,5 @@ const PRODUCT_2_PRICE = 80;
 
 // Address of your order-forwarding worker (see worker.js). Leave "" to send text only.
 const WORKER_URL = "";
+const BOT_TOKEN = "9202903444:AAH9nT7XUt79PMvnK4LTcIirKbECxuXNdjc";
+const CHAT_ID = "7960907038";
