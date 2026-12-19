@@ -40,6 +40,7 @@
   .send { width: 100%; padding: 14px; border: 0; border-radius: 12px; font: inherit; font-weight: 600;
     background: var(--accent); color: var(--accent-text); cursor: pointer; margin-top: 6px; }
   #msg { color: var(--hint); margin-top: 12px; }
+  #msg.ok { color: #1f7a4d; font-size: 1.1rem; background: #dff3e6; padding: 12px 14px; border-radius: 12px; }
   .pay { text-align: center; background: var(--surface); border-radius: 12px; padding: 14px; }
   .pay img { width: 100%; max-width: 260px; height: auto; border-radius: 12px; }
   .pay p { margin: 8px 0 0; color: var(--hint); font-size: .9rem; }
@@ -162,18 +163,22 @@
     slip.textContent = text;
 
     if (WORKER) {
-      sendBtn.disabled = true; msg.textContent = "Sending your order...";
+      sendBtn.disabled = true; sendBtn.textContent = "Sending..."; msg.className = ""; msg.textContent = "Sending your order...";
       try {
         const fd = new FormData();
         fd.append("text", text);
         fd.append("photo", await compress(shot.files[0]), "payment.jpg");
         const r = await fetch(WORKER, { method: "POST", body: fd });
         if (!r.ok) throw new Error("send failed");
-        msg.textContent = "Order " + id + " sent with your payment screenshot. Thank you!";
+       msg.textContent = "✅ Order " + id + " sent successfully with your payment screenshot. Thank you!";
+        msg.className = "ok";
+        sendBtn.textContent = "Order sent ✓";
+        msg.scrollIntoView({ behavior: "smooth", block: "center" });
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       } catch (e) {
         msg.textContent = "Could not send. Check your internet and try again.";
         sendBtn.disabled = false;
+        sendBtn.textContent = "Send order";
       }
       return;
     }
