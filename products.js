@@ -10,4 +10,4 @@ const PRODUCT_2_NAME = "Toy car tire (large)";
 const PRODUCT_2_PRICE = 80;
 
 // Address of your order-forwarding worker (see worker.js). Leave "" to send text only.
-const WORKER_URL = "";
+const WORKER_URL = "https://kbhacker-app.vercel.app/api/send";
